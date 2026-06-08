@@ -1,0 +1,202 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FeaturedCategory from '../components/FeaturedCategory.astro';
+
+// Force server-side execution for SSR validation
+export const prerender = false;
+
+// Count experts for badges (based on MOCK_EXPERTS in src/lib/pocketbase)
+const categories = [
+  {
+    title: "Architektur & Bau",
+    icon: "📐",
+    description: "Planbesprechung, Baubegleitung und Sanierungsfragen mit pensionierten Architekten.",
+    href: "/experten?industry=architecture",
+    expertCount: 1
+  },
+  {
+    title: "Auto & Mechanik",
+    icon: "🔧",
+    description: "Hilfe bei Oldtimer-Restaurierung, Kaufberatung und Schadensbegutachtung vom Kfz-Meister.",
+    href: "/experten?industry=automotive",
+    expertCount: 1
+  },
+  {
+    title: "Steuern & Finanzen",
+    icon: "📋",
+    description: "Klärung von Steuerfragen im Alter, Rentenbescheiden und Ausgabenabsetzung.",
+    href: "/experten?industry=finance",
+    expertCount: 1
+  },
+  {
+    title: "Haus & Garten",
+    icon: "🌱",
+    description: "Gartenplanung, biologische Pflege und Handwerkstipps von erfahrenen Experten.",
+    href: "/experten?industry=gardening",
+    expertCount: 1
+  }
+];
+---
+
+<Layout title="Ask-A-Rentner | Erfahrene Experten im Ruhestand kontaktieren">
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-b from-primary to-primary-light text-white pt-16 pb-20 relative overflow-hidden" aria-labelledby="hero-title">
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#d97706_1.5px,transparent_1.5px)] [background-size:24px_24px]" aria-hidden="true"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center max-w-4xl mx-auto">
+        <span class="inline-flex items-center gap-1.5 px-4.5 py-1.5 rounded-full text-base font-bold bg-accent text-white uppercase tracking-wider mb-6 shadow-md">
+          ⭐ Generationen-Austausch
+        </span>
+        <h1 id="hero-title" class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+          Erfahrung, die weiterhilft. <br class="hidden sm:inline" />
+          <span class="text-accent-light">Verlässlicher Rat</span> von Ruheständlern.
+        </h1>
+        <p class="text-xl sm:text-2xl text-gray-200 mb-10 leading-relaxed max-w-2xl mx-auto">
+          Nutzen Sie das geballte Wissen von pensionierten Architekten, Kfz-Meistern, Steuerberatern und Gärtnern für eine kleine, symbolische Aufwandsentschädigung.
+        </p>
+
+        <!-- Search Form (Sends search to directory page) -->
+        <form action="/experten" method="GET" class="bg-white p-3 rounded-2xl border-4 border-accent shadow-xl flex flex-col md:flex-row gap-3 max-w-3xl mx-auto">
+          <div class="flex-grow flex items-center bg-gray-50 rounded-xl px-4 border border-border-subtle focus-within:ring-2 focus-within:ring-accent">
+            <span class="text-2xl mr-2 text-charcoal-light" aria-hidden="true">🔍</span>
+            <input 
+              type="text" 
+              name="q" 
+              placeholder="Welche Fachkraft suchen Sie? (z.B. Oldtimer, Bauplan, Rente...)" 
+              class="w-full py-4 bg-transparent text-charcoal text-lg font-medium placeholder-gray-400 focus:outline-none"
+              aria-label="Suchbegriff für Experten eingeben"
+            />
+          </div>
+          <button 
+            type="submit" 
+            class="md:w-auto px-8 py-4 bg-accent hover:bg-accent-light active:bg-accent-dark text-primary font-bold text-xl rounded-xl transition-all shadow-md active:translate-y-0.5 focus:outline-none"
+          >
+            Experten suchen
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 mt-8 text-lg text-gray-300">
+          <span class="flex items-center gap-2">✔ Zertifizierte Identitäten</span>
+          <span class="flex items-center gap-2">✔ Symbolische Aufwandsentschädigung</span>
+          <span class="flex items-center gap-2">✔ Einfache Telefon-, Video- oder Vor-Ort-Beratung</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="py-20 bg-white" aria-labelledby="how-it-works-title">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <h2 id="how-it-works-title" class="text-3xl sm:text-4xl font-extrabold text-primary mb-4">
+          So einfach funktioniert Ask-A-Rentner
+        </h2>
+        <p class="text-charcoal-light text-lg sm:text-xl">
+          In drei überschaubaren Schritten gelangen Sie zu bewährtem Fachwissen direkt von erfahrenen Meistern ihres Fachs.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Step 1 -->
+        <div class="flex flex-col items-center text-center p-6 bg-warm-bg rounded-2xl border border-border-subtle shadow-sm relative">
+          <span class="absolute -top-6 w-12 h-12 rounded-full bg-accent text-primary font-extrabold text-xl flex items-center justify-center border-4 border-white shadow-md">
+            1
+          </span>
+          <span class="text-5xl mt-4 mb-6" aria-hidden="true">🔎</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-primary mb-3">Experten finden</h3>
+          <p class="text-charcoal-light text-lg leading-relaxed">
+            Durchsuchen Sie unsere Profile gezielt nach Fachbereichen, Altersgruppen, Berufen oder Spezialkenntnissen.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex flex-col items-center text-center p-6 bg-warm-bg rounded-2xl border border-border-subtle shadow-sm relative">
+          <span class="absolute -top-6 w-12 h-12 rounded-full bg-accent text-primary font-extrabold text-xl flex items-center justify-center border-4 border-white shadow-md">
+            2
+          </span>
+          <span class="text-5xl mt-4 mb-6" aria-hidden="true">📅</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-primary mb-3">Termin anfragen</h3>
+          <p class="text-charcoal-light text-lg leading-relaxed">
+            Stellen Sie eine unverbindliche Anfrage für ein Beratungsgespräch direkt über das Online-Profil Ihres Wunschexperten.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flex flex-col items-center text-center p-6 bg-warm-bg rounded-2xl border border-border-subtle shadow-sm relative">
+          <span class="absolute -top-6 w-12 h-12 rounded-full bg-accent text-primary font-extrabold text-xl flex items-center justify-center border-4 border-white shadow-md">
+            3
+          </span>
+          <span class="text-5xl mt-4 mb-6" aria-hidden="true">🤝</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-primary mb-3">Sicheren Rat erhalten</h3>
+          <p class="text-charcoal-light text-lg leading-relaxed">
+            Besprechen Sie Ihr Anliegen am Telefon, per Video oder persönlich. Gemeinsam verabreden Sie eine kleine Anerkennung zur Aufwandsentschädigung.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="py-20 bg-warm-bg border-y border-border-subtle" aria-labelledby="categories-title">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <h2 id="categories-title" class="text-3xl sm:text-4xl font-extrabold text-primary">
+            Beliebte Fachbereiche
+          </h2>
+          <p class="text-charcoal-light text-lg sm:text-xl mt-2">
+            Wählen Sie ein Spezialgebiet aus, um alle passenden Berater im Ruhestand anzuzeigen.
+          </p>
+        </div>
+        <a 
+          href="/experten" 
+          class="inline-flex items-center justify-center px-6 py-3 rounded-lg text-lg font-bold text-white bg-primary hover:bg-primary-light transition-all shadow-md focus:outline-none"
+        >
+          Alle {5} Experten durchstöbern &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        {categories.map(category => (
+          <FeaturedCategory 
+            title={category.title} 
+            icon={category.icon} 
+            description={category.description} 
+            href={category.href}
+            expertCount={category.expertCount}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action (Rentner Onboarding Pitch) -->
+  <section class="py-20 bg-primary text-white border-t-8 border-accent" aria-labelledby="cta-title">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-primary-light rounded-3xl p-8 sm:p-12 md:p-16 border-2 border-accent/20 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-2xl">
+        <div class="absolute right-0 top-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="max-w-2xl relative z-10">
+          <h2 id="cta-title" class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+            Sie sind im Ruhestand und möchten Ihr Fachwissen weitergeben?
+          </h2>
+          <p class="text-gray-200 text-lg sm:text-xl leading-relaxed mb-6">
+            Ihr wertvolles Fachwissen ist zu schade zum Vergessen. Melden Sie sich unverbindlich an, teilen Sie Ihre Fähigkeiten mit Sinn und treffen Sie nette Menschen in Ihrer Umgebung.
+          </p>
+          <ul class="space-y-2 text-lg text-gray-200">
+            <li class="flex items-center gap-2">✔ Freie Zeiteinteilung & Flexibilität</li>
+            <li class="flex items-center gap-2">✔ Sinnstiftende Beschäftigung im Ruhestand</li>
+            <li class="flex items-center gap-2">✔ Symbolische Aufwandsentschädigung</li>
+          </ul>
+        </div>
+        <div class="flex-shrink-0 relative z-10 w-full md:w-auto">
+          <a 
+            href="/fuer-rentner" 
+            class="w-full md:w-auto inline-flex items-center justify-center px-8 py-5 rounded-2xl text-xl font-extrabold text-primary bg-accent hover:bg-accent-light active:bg-accent-dark transition-all text-center shadow-lg hover:shadow-xl focus:outline-none"
+          >
+            Jetzt Experte werden
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

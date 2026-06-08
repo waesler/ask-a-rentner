@@ -1,0 +1,152 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ExpertCard from '../../components/ExpertCard.astro';
+import { getExperts } from '../../lib/pocketbase';
+
+// Force server-side rendering for SSR execution
+export const prerender = false;
+
+// Parse search queries and filters from the request URL
+const url = new URL(Astro.request.url);
+const activeIndustry = url.searchParams.get('industry') || 'all';
+const searchQuery = url.searchParams.get('q') || '';
+
+// Fetch the filtered dataset server-side
+const experts = await getExperts(activeIndustry, searchQuery);
+
+// Define filter buttons
+const filterOptions = [
+  { value: 'all', label: 'Alle Bereiche', icon: '🌐' },
+  { value: 'architecture', label: 'Architektur & Bau', icon: '📐' },
+  { value: 'automotive', label: 'Auto & Mechanik', icon: '🔧' },
+  { value: 'finance', label: 'Steuern & Finanzen', icon: '📋' },
+  { value: 'gardening', label: 'Haus & Garten', icon: '🌱' }
+];
+---
+
+<Layout 
+  title="Ask-A-Rentner | Expertenverzeichnis" 
+  description="Durchsuchen Sie unsere Liste an qualifizierten Ruheständlern aus verschiedenen Industrien nach passendem Rat."
+>
+  <div class="bg-primary-dark text-white py-12 border-b border-primary-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-white text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-2">Unsere Experten</h1>
+      <p class="text-lg sm:text-xl text-gray-300 max-w-3xl">
+        Filtern Sie nach Fachbereich oder durchsuchen Sie Profile direkt nach Ihren individuellen Stichworten.
+      </p>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Search and Filter Panel -->
+    <div class="bg-white rounded-2xl border-2 border-border-subtle p-6 shadow-sm mb-10">
+      <!-- Search Form -->
+      <form method="GET" action="/experten" class="flex flex-col md:flex-row gap-4 mb-6">
+        <!-- Preserve the active industry filter in a hidden input -->
+        <input type="hidden" name="industry" value={activeIndustry} />
+        
+        <div class="flex-grow flex items-center bg-gray-50 rounded-xl px-4 border border-border-subtle focus-within:ring-2 focus-within:ring-accent">
+          <span class="text-2xl mr-2 text-charcoal-light" aria-hidden="true">🔍</span>
+          <input 
+            type="text" 
+            name="q" 
+            value={searchQuery}
+            placeholder="Name, Handwerk, Spezialgebiet oder Stichwort eingeben..." 
+            class="w-full py-3.5 bg-transparent text-charcoal text-lg font-medium placeholder-gray-400 focus:outline-none"
+            aria-label="Experten-Stichwortsuche"
+          />
+        </div>
+        <div class="flex gap-2">
+          <button 
+            type="submit" 
+            class="w-full md:w-auto px-8 py-3.5 bg-primary hover:bg-primary-light text-white font-bold text-lg rounded-xl transition-all shadow-md focus:outline-none"
+          >
+            Suchen
+          </button>
+          {searchQuery && (
+            <a 
+              href={`/experten?industry=${activeIndustry}`}
+              class="inline-flex items-center justify-center px-4 py-3.5 border-2 border-border-subtle hover:bg-gray-50 text-charcoal-light font-bold text-lg rounded-xl transition-all focus:outline-none"
+              title="Suche zurücksetzen"
+            >
+              Leeren
+            </a>
+          )}
+        </div>
+      </form>
+
+      <!-- Industry Tabs (Filters) -->
+      <div>
+        <h2 class="text-base font-bold text-primary uppercase tracking-wide mb-3">Nach Fachbereich filtern:</h2>
+        <div class="flex flex-wrap gap-2.5" role="tablist" aria-label="Branchenfilter">
+          {filterOptions.map(option => {
+            const isSelected = activeIndustry === option.value;
+            // Build the URL containing current search query and selected industry
+            const filterUrl = `/experten?industry=${option.value}${searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ''}`;
+            
+            return (
+              <a
+                href={filterUrl}
+                role="tab"
+                aria-selected={isSelected ? "true" : "false"}
+                class={`px-5 py-3 rounded-xl font-bold text-lg transition-all duration-200 border-2 flex items-center gap-2 ${
+                  isSelected 
+                    ? 'bg-primary border-accent text-white shadow-sm' 
+                    : 'bg-warm-bg border-border-subtle text-charcoal hover:border-charcoal-light hover:bg-gray-100'
+                }`}
+              >
+                <span class="text-xl" aria-hidden="true">{option.icon}</span>
+                {option.label}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Filters Summary -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div class="text-lg text-charcoal-light">
+        Es wurden <strong class="text-primary font-extrabold">{experts.length}</strong> 
+        {experts.length === 1 ? 'Experte' : 'Experten'} für Sie gefunden
+        {activeIndustry !== 'all' && <span> in der Kategorie <strong class="text-primary">{filterOptions.find(f => f.value === activeIndustry)?.label}</strong></span>}
+        {searchQuery && <span> mit dem Stichwort "<strong class="text-primary">{searchQuery}</strong>"</span>}
+      </div>
+
+      {(activeIndustry !== 'all' || searchQuery) && (
+        <a 
+          href="/experten" 
+          class="text-accent font-bold text-lg hover:underline flex items-center gap-1 focus:outline-none"
+        >
+          ❌ Alle Filter aufheben
+        </a>
+      )}
+    </div>
+
+    <!-- Experts Grid -->
+    {experts.length > 0 ? (
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+        {experts.map(expert => (
+          <ExpertCard expert={expert} />
+        ))}
+      </div>
+    ) : (
+      <!-- Empty State -->
+      <div class="bg-white rounded-2xl border-2 border-border-subtle p-12 text-center max-w-xl mx-auto shadow-sm">
+        <span class="text-6xl mb-6 block" aria-hidden="true">📭</span>
+        <h3 class="text-2xl font-bold text-primary mb-3">Keine Profile gefunden</h3>
+        <p class="text-charcoal-light text-lg mb-8 leading-relaxed">
+          Wir haben leider keinen Experten gefunden, der Ihren Suchkriterien entspricht. Versuchen Sie es mit allgemeineren Suchbegriffen oder setzen Sie die Filter zurück.
+        </p>
+        <a 
+          href="/experten" 
+          class="inline-flex items-center justify-center px-6 py-3 rounded-lg text-lg font-bold text-white bg-primary hover:bg-primary-light transition-all shadow-md focus:outline-none"
+        >
+          Alle Experten anzeigen
+        </a>
+      </div>
+    )}
+
+
+  </div>
+</Layout>

@@ -1,0 +1,80 @@
+---
+interface Props {
+  className?: string;
+  iconOnly?: boolean;
+}
+
+const { className = "h-10", iconOnly = false } = Astro.props;
+---
+
+<div class={`flex items-center gap-3 ${className}`}>
+  <!-- SVG Logo: Question Mark + White Beard + Spectacles -->
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    viewBox="0 0 100 100" 
+    class="w-12 h-12 flex-shrink-0 drop-shadow-md select-none"
+    aria-hidden="true"
+  >
+    <!-- Background circle with Slate Blue gradient -->
+    <defs>
+      <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#134074" />
+        <stop offset="100%" stop-color="#0B2545" />
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="46" fill="url(#blueGrad)" stroke="#accent" stroke-width="1.5" />
+    
+    <!-- White Beard (fluffy cloud-like path at the bottom) -->
+    <path 
+      d="M26 55 
+         C24 64, 26 78, 38 84 
+         C44 87, 56 87, 62 84 
+         C74 78, 76 64, 74 55 
+         C74 48, 68 46, 62 48 
+         C56 50, 53 47, 50 47 
+         C47 47, 44 50, 38 48 
+         C32 46, 26 48, 26 55 Z" 
+      fill="#FFFFFF"
+    />
+    
+    <!-- Light Gray Mustache overlaying the top of the beard -->
+    <path 
+      d="M32 50 
+         Q50 50 50 56 
+         Q50 50 68 50 
+         Q60 62 50 56 
+         Q40 62 32 50 Z" 
+      fill="#E5E7EB"
+    />
+
+    <!-- Big, friendly Question Mark (?) in Warm Amber rising from behind the spectacles -->
+    <path 
+      d="M50 20 
+         C58 20, 66 26, 64 36 
+         C62 44, 52 42, 50 48" 
+      stroke="#D97706" 
+      stroke-width="7.5" 
+      stroke-linecap="round" 
+      fill="none" 
+    />
+    <!-- The question mark's dot (represented by a warm amber circle above the mustache bridge) -->
+    <circle cx="50" cy="54" r="3.5" fill="#D97706" />
+
+    <!-- Stylized round Spectacles (white frames, sitting on the face) -->
+    <!-- Left Glass -->
+    <circle cx="41" cy="39" r="6" stroke="#FFFFFF" stroke-width="2.5" fill="none" />
+    <!-- Right Glass -->
+    <circle cx="59" cy="39" r="6" stroke="#FFFFFF" stroke-width="2.5" fill="none" />
+    <!-- Spectacles Bridge -->
+    <path d="M47 39 Q50 36 53 39" stroke="#FFFFFF" stroke-width="2.5" fill="none" />
+    <!-- Temples -->
+    <path d="M35 39 Q32 37 28 39" stroke="#FFFFFF" stroke-width="2" fill="none" />
+    <path d="M65 39 Q68 37 72 39" stroke="#FFFFFF" stroke-width="2" fill="none" />
+  </svg>
+
+  {!iconOnly && (
+    <span class="font-display font-extrabold text-2xl tracking-tight text-white select-none">
+      Ask-A-<span class="text-accent">Rentner</span>
+    </span>
+  )}
+</div>

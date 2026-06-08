@@ -1,0 +1,226 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { 
+  title = "Ask-A-Rentner | Erfahrene Experten für Ihren Rat", 
+  description = "Verbinden Sie sich mit qualifizierten Rentnern (Architekten, Handwerkern, Steuerberatern) für verlässlichen und bezahlbaren Expertenrat." 
+} = Astro.props;
+
+// Determine active route for visual state in navigation
+const pathname = new URL(Astro.request.url).pathname;
+const isActive = (path: string) => {
+  if (path === '/' && pathname === '/') return true;
+  if (path !== '/' && pathname.startsWith(path)) return true;
+  return false;
+};
+---
+
+<!doctype html>
+<html lang="de" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- SEO & Accessibility Meta Tags -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ask-A-Rentner" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="bg-warm-bg text-charcoal flex flex-col min-h-screen">
+    
+    <!-- Skip to Content for keyboard accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:rounded focus:font-semibold">
+      Direkt zum Inhalt springen
+    </a>
+
+    <!-- Primary Navigation Header -->
+    <header class="bg-primary text-white border-b-4 border-accent shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          <!-- Logo & Brand Name -->
+          <div class="flex-shrink-0">
+            <a href="/" class="group focus:outline-none" aria-label="Ask-A-Rentner Startseite">
+              <Logo />
+            </a>
+          </div>
+
+          <!-- Desktop Navigation -->
+          <nav class="hidden md:flex items-center gap-6" aria-label="Hauptnavigation">
+            <a 
+              href="/experten" 
+              class={`px-4 py-2 rounded-md font-semibold text-lg transition-all duration-200 border-2 ${isActive('/experten') ? 'bg-primary-light border-accent text-white shadow-sm' : 'border-transparent text-gray-200 hover:text-white hover:bg-primary-light/50'}`}
+              aria-current={isActive('/experten') ? 'page' : undefined}
+            >
+              Experten finden
+            </a>
+            <a 
+              href="/fuer-rentner" 
+              class={`px-4 py-2 rounded-md font-semibold text-lg transition-all duration-200 border-2 ${isActive('/fuer-rentner') ? 'bg-primary-light border-accent text-white shadow-sm' : 'border-transparent text-gray-200 hover:text-white hover:bg-primary-light/50'}`}
+              aria-current={isActive('/fuer-rentner') ? 'page' : undefined}
+            >
+              Für Rentner
+            </a>
+            <a 
+              href="/ueber-uns" 
+              class={`px-4 py-2 rounded-md font-semibold text-lg transition-all duration-200 border-2 ${isActive('/ueber-uns') ? 'bg-primary-light border-accent text-white shadow-sm' : 'border-transparent text-gray-200 hover:text-white hover:bg-primary-light/50'}`}
+              aria-current={isActive('/ueber-uns') ? 'page' : undefined}
+            >
+              Über uns
+            </a>
+            <a 
+              href="/experten" 
+              class="ml-2 inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-lg font-bold text-primary bg-accent hover:bg-accent-light active:bg-accent-dark transition-all duration-200 shadow-md hover:shadow-lg focus:outline-none"
+            >
+              Rat holen
+            </a>
+          </nav>
+
+          <!-- Mobile Menu Toggle -->
+          <div class="flex md:hidden">
+            <button 
+              type="button" 
+              id="mobile-menu-toggle"
+              class="inline-flex items-center justify-center p-2 rounded-md text-gray-200 hover:text-white hover:bg-primary-light focus:outline-none"
+              aria-controls="mobile-menu"
+              aria-expanded="false"
+            >
+              <span class="sr-only">Hauptmenü öffnen</span>
+              <svg class="h-8 w-8" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                <path id="hamburger-icon" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div class="hidden md:hidden bg-primary-dark border-t border-primary-light px-2 pt-2 pb-4 space-y-1 shadow-inner" id="mobile-menu">
+        <nav aria-label="Mobile Navigation">
+          <a 
+            href="/experten" 
+            class={`block px-4 py-3 rounded-md font-bold text-lg ${isActive('/experten') ? 'bg-primary-light text-accent' : 'text-gray-200 hover:bg-primary-light/50 hover:text-white'}`}
+            aria-current={isActive('/experten') ? 'page' : undefined}
+          >
+            Experten finden
+          </a>
+          <a 
+            href="/fuer-rentner" 
+            class={`block px-4 py-3 rounded-md font-bold text-lg ${isActive('/fuer-rentner') ? 'bg-primary-light text-accent' : 'text-gray-200 hover:bg-primary-light/50 hover:text-white'}`}
+            aria-current={isActive('/fuer-rentner') ? 'page' : undefined}
+          >
+            Für Rentner
+          </a>
+          <a 
+            href="/ueber-uns" 
+            class={`block px-4 py-3 rounded-md font-bold text-lg ${isActive('/ueber-uns') ? 'bg-primary-light text-accent' : 'text-gray-200 hover:bg-primary-light/50 hover:text-white'}`}
+            aria-current={isActive('/ueber-uns') ? 'page' : undefined}
+          >
+            Über uns
+          </a>
+          <div class="pt-3 px-4">
+            <a 
+              href="/experten" 
+              class="w-full inline-flex items-center justify-center px-4 py-3 rounded-lg text-lg font-bold text-primary bg-accent hover:bg-accent-light active:bg-accent-dark transition-all text-center shadow-md"
+            >
+              Jetzt Rat holen
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-grow focus:outline-none">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-gray-200 pt-16 pb-8 border-t-8 border-primary-dark shadow-inner">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+          <!-- Col 1: Branding -->
+          <div class="md:col-span-2">
+            <a href="/" class="mb-4 inline-block focus:outline-none" aria-label="Ask-A-Rentner Startseite">
+              <Logo />
+            </a>
+            <p class="text-gray-300 text-lg max-w-sm mb-6">
+              Wir verbinden wertvolle Lebenserfahrung mit den Fragen von heute. Zuverlässiger, bezahlbarer Rat von Meistern ihres Fachs im Ruhestand.
+            </p>
+            <div class="flex gap-4">
+              <!-- Mock Social Icons -->
+              <span class="text-gray-400 hover:text-white text-sm">© 2026 Ask-A-Rentner. Alle Rechte vorbehalten.</span>
+            </div>
+          </div>
+
+          <!-- Col 2: Für Ratsuchende -->
+          <!-- Col 2: Für Ratsuchende -->
+          <div>
+            <h3 class="font-display font-semibold text-white text-lg mb-4 tracking-wide uppercase">Für Ratsuchende</h3>
+            <ul class="space-y-3 text-lg">
+              <li><a href="/experten" class="hover:text-accent transition-colors duration-150">Experten durchsuchen</a></li>
+              <li><a href="/fuer-rentner#anmeldung" class="hover:text-accent transition-colors duration-150 font-bold text-accent-light">Warteliste beitreten</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Für Experten -->
+          <div>
+            <h3 class="font-display font-semibold text-white text-lg mb-4 tracking-wide uppercase">Für Experten</h3>
+            <ul class="space-y-3 text-lg">
+              <li><a href="/fuer-rentner" class="hover:text-accent transition-colors duration-150">Experte werden</a></li>
+              <li><a href="/ueber-uns" class="hover:text-accent transition-colors duration-150">Unser Konzept</a></li>
+              <li><a href="/fuer-rentner#anmeldung" class="hover:text-accent transition-colors duration-150 font-bold text-accent-light">Warteliste beitreten</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-primary-light pt-8 flex flex-col sm:flex-row items-center justify-between text-base text-gray-400 gap-4">
+          <div class="flex flex-wrap gap-x-6 gap-y-2">
+            <a href="#" class="hover:text-white transition-colors">Impressum</a>
+            <a href="#" class="hover:text-white transition-colors">Datenschutz</a>
+            <a href="#" class="hover:text-white transition-colors">AGB</a>
+            <a href="#" class="hover:text-white transition-colors">Barrierefreiheit</a>
+          </div>
+          <p>Entwickelt für Generationen. 🤝</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive navigation functionality -->
+    <script>
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const menu = document.getElementById('mobile-menu');
+      const hamburgerIcon = document.getElementById('hamburger-icon');
+      const closeIcon = document.getElementById('close-icon');
+
+      if (toggle && menu) {
+        toggle.addEventListener('click', () => {
+          const expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', (!expanded).toString());
+          menu.classList.toggle('hidden');
+          
+          if (expanded) {
+            hamburgerIcon?.classList.remove('hidden');
+            closeIcon?.classList.add('hidden');
+          } else {
+            hamburgerIcon?.classList.add('hidden');
+            closeIcon?.classList.remove('hidden');
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

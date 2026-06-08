@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Force server-side rendering for SSR execution
+export const prerender = false;
+---
+
+<Layout 
+  title="Ask-A-Rentner | Über uns & Konzept" 
+  description="Lernen Sie die Philosophie hinter Ask-A-Rentner kennen. Unser Ziel: Kostbares Erfahrungswissen bewahren und Generationen verknüpfen."
+>
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-b from-primary to-primary-light text-white py-16 sm:py-20 border-b-4 border-accent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-white text-4xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-tight">
+        Erfahrung bewahren. <br class="hidden sm:inline" />
+        <span class="text-accent-light">Generationen verbinden.</span>
+      </h1>
+      <p class="text-lg sm:text-xl text-gray-200 max-w-3xl mx-auto leading-relaxed">
+        Wir sind angetreten, um das wertvolle Fachwissen unserer Ruheständler vor dem Vergessen zu retten und der nächsten Generation zugänglich zu machen.
+      </p>
+    </div>
+  </section>
+
+  <!-- Mission Statement -->
+  <section class="py-16 bg-white" aria-labelledby="mission-title">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="space-y-8">
+        <div>
+          <h2 id="mission-title" class="text-3xl font-bold text-primary mb-4">Unsere Mission</h2>
+          <p class="text-charcoal text-lg sm:text-xl leading-relaxed mb-4">
+            Jahr für Jahr gehen in Deutschland hunderttausende hochqualifizierte Fachkräfte in den Ruhestand. Mit ihnen verschwindet ein unschätzbarer Schatz an Erfahrungswissen: das Gespür für Bausubstanzen, das Wissen um alte Autokupplungen, die Routine bei komplizierten Rentenformularen oder die feinen Details im Gärtnerhandwerk.
+          </p>
+          <p class="text-charcoal-light text-lg leading-relaxed">
+            Gleichzeitig stehen jüngere Generationen oft vor Aufgaben, für die ihnen das praktische Detailwissen fehlt. Sie stehen vor teuren Bauentscheidungen, kämpfen mit der Steuererklärung oder wollen wertvolle Klassiker reparieren, ohne über den Tisch gezogen zu werden. **Ask-A-Rentner schließt diese Lücke.**
+          </p>
+        </div>
+
+        <!-- High-Contrast Quote -->
+        <blockquote class="bg-warm-bg border-l-8 border-accent p-8 rounded-r-2xl shadow-sm my-8">
+          <p class="text-xl italic font-medium text-primary leading-relaxed mb-4">
+            "Als ich in den Ruhestand ging, fehlte mir plötzlich der fachliche Austausch. Bei Ask-A-Rentner helfe ich heute jungen Familien, Baupfusch zu erkennen. Das gibt mir eine sinnvolle Aufgabe und bessert meine Pension auf."
+          </p>
+          <cite class="text-base font-bold text-charcoal-light not-italic block">
+            — Hans-Dieter (67), Diplom-Architekt i.R. und Berater der ersten Stunde
+          </cite>
+        </blockquote>
+
+        <div>
+          <h2 class="text-3xl font-bold text-primary mb-4">Unser Konzept</h2>
+          <p class="text-charcoal-light text-lg leading-relaxed mb-4">
+            Der Ansatz von Ask-A-Rentner ruht auf drei wesentlichen Säulen, die das Miteinander stärken und das Wissen sichern:
+          </p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+            <div class="border-2 border-border-subtle rounded-xl p-6 hover:border-primary transition-colors">
+              <h3 class="font-bold text-primary text-xl mb-2">1. Unabhängiger Rat</h3>
+              <p class="text-charcoal-light text-base leading-relaxed">
+                Unsere Senioren wollen Ihnen keine teuren Produkte oder Folgedienstleistungen verkaufen. Ihr einziger Ansporn ist es, ihr erworbenes Wissen neutral und gewissenhaft mit Ihnen zu teilen.
+              </p>
+            </div>
+            
+            <div class="border-2 border-border-subtle rounded-xl p-6 hover:border-primary transition-colors">
+              <h3 class="font-bold text-primary text-xl mb-2">2. Bezahlbare Qualität</h3>
+              <p class="text-charcoal-light text-base leading-relaxed">
+                Weil unsere Experten eine Pension beziehen, müssen sie nicht von den Beratungshonoraren leben. Das macht die Beratung für Sie verhältnismäßig preiswert und hält die Schwelle niedrig.
+              </p>
+            </div>
+
+            <div class="border-2 border-border-subtle rounded-xl p-6 hover:border-primary transition-colors">
+              <h3 class="font-bold text-primary text-xl mb-2">3. Brücke zwischen den Generationen</h3>
+              <p class="text-charcoal-light text-base leading-relaxed">
+                Wir brechen Klischees auf. Hier begegnen sich Generationen auf Augenhöhe. Junge Menschen profitieren von der Ruhe und Weisheit der Älteren, während Senioren aktiv am gesellschaftlichen Leben teilhaben.
+              </p>
+            </div>
+
+            <div class="border-2 border-border-subtle rounded-xl p-6 hover:border-primary transition-colors">
+              <h3 class="font-bold text-primary text-xl mb-2">4. Wertschätzung & Sinn</h3>
+              <p class="text-charcoal-light text-base leading-relaxed">
+                Das Gefühl, gebraucht zu werden und die eigene Leistung anerkannt zu sehen, ist für Senioren ein wichtiger Beitrag zur mentalen Gesundheit und Fitness im Alter.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <section class="py-16 bg-warm-bg border-t border-border-subtle" aria-labelledby="concept-cta-title">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 id="concept-cta-title" class="text-2xl sm:text-3xl font-bold text-primary mb-6">Möchten Sie Teil unserer Gemeinschaft werden?</h2>
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <a 
+          href="/experten" 
+          class="inline-flex items-center justify-center px-6 py-4 rounded-xl text-lg font-bold text-white bg-primary hover:bg-primary-light transition-all shadow-md focus:outline-none"
+        >
+          Experten durchsuchen
+        </a>
+        <a 
+          href="/fuer-rentner" 
+          class="inline-flex items-center justify-center px-6 py-4 rounded-xl text-lg font-bold text-primary bg-accent hover:bg-accent-light transition-all shadow-md focus:outline-none"
+        >
+          Als Experte mitmachen
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

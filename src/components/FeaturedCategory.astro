@@ -1,0 +1,40 @@
+---
+interface Props {
+  title: string;
+  icon: string;
+  description: string;
+  href: string;
+  expertCount: number;
+}
+
+const { title, icon, description, href, expertCount } = Astro.props;
+---
+
+<a 
+  href={href} 
+  class="bg-white rounded-xl border-2 border-border-subtle p-6 sm:p-8 flex flex-col justify-between hover:border-accent hover:shadow-md transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-accent"
+  aria-label={`Kategorie ${title} durchsuchen. ${expertCount} Experten verfügbar.`}
+>
+  <div>
+    <!-- Category Icon -->
+    <span class="w-14 h-14 rounded-xl bg-primary/5 text-primary flex items-center justify-center text-3xl mb-5 group-hover:bg-accent/10 group-hover:text-accent transition-colors duration-200" aria-hidden="true">
+      {icon}
+    </span>
+
+    <!-- Title & Description -->
+    <h3 class="text-xl sm:text-2xl font-bold text-primary group-hover:text-accent transition-colors duration-200 mb-2">
+      {title}
+    </h3>
+    <p class="text-charcoal-light text-base leading-relaxed">
+      {description}
+    </p>
+  </div>
+
+  <!-- Footer Info -->
+  <div class="mt-6 pt-4 border-t border-border-subtle/60 flex items-center justify-between">
+    <span class="text-accent font-bold text-base">{expertCount} Experten</span>
+    <span class="text-primary font-semibold text-lg flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true">
+      Ansehen &rarr;
+    </span>
+  </div>
+</a>

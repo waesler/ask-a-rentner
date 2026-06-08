@@ -1,0 +1,502 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { pb } from '../lib/pocketbase';
+
+// Force server-side rendering for SSR execution
+export const prerender = false;
+
+// Feature Flags
+const showRegistrationForm = false; // Hidden as requested, but code preserved below
+
+// Form state
+let success = false;
+let errorMessage = '';
+let submittedData: any = null;
+
+let newsletterSuccess = false;
+let newsletterError = '';
+let newsletterEmail = '';
+let newsletterName = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    const formData = await Astro.request.formData();
+    const formType = formData.get('form_type')?.toString();
+
+    if (formType === 'registration') {
+      const name = formData.get('name')?.toString().trim() || '';
+      const age = parseInt(formData.get('age')?.toString() || '0');
+      const title = formData.get('title')?.toString().trim() || '';
+      const industry = formData.get('industry')?.toString() || '';
+      const experienceYears = parseInt(formData.get('experienceYears')?.toString() || '0');
+      const focusArea = formData.get('focusArea')?.toString().trim() || '';
+      const description = formData.get('description')?.toString().trim() || '';
+      const email = formData.get('email')?.toString().trim() || '';
+
+      if (!name || !age || !title || !industry || !experienceYears || !focusArea || !description || !email) {
+        throw new Error('Bitte füllen Sie alle Pflichtfelder (*) aus.');
+      }
+
+      if (age < 50) {
+        throw new Error('Dieses Portal richtet sich an Ruheständler und Senioren (Erfahrungsgemeinschaft 50+).');
+      }
+
+      submittedData = { name, age, title, industry, experienceYears, focusArea, description, email };
+
+      if (import.meta.env.POCKETBASE_URL) {
+        await pb.collection('experts').create({
+          name,
+          age,
+          title,
+          industry,
+          experienceYears,
+          focusArea,
+          description,
+          email,
+          rating: 5.0,
+          reviewCount: 0,
+          avatarUrl: '/images/hans.png',
+          available: true,
+          hourlyRate: 0
+        });
+      }
+      success = true;
+    } else if (formType === 'newsletter') {
+      newsletterName = formData.get('name')?.toString().trim() || '';
+      newsletterEmail = formData.get('email')?.toString().trim() || '';
+      const profession = formData.get('profession')?.toString().trim() || '';
+
+      if (!newsletterName || !newsletterEmail) {
+        throw new Error('Bitte füllen Sie alle Pflichtfelder (*) aus.');
+      }
+
+      // Save to PocketBase if active
+      if (import.meta.env.POCKETBASE_URL) {
+        await pb.collection('newsletter').create({
+          name: newsletterName,
+          email: newsletterEmail,
+          profession: profession,
+          role: 'expert_candidate'
+        });
+      } else {
+        console.log('Mailing list simulated signup:', { newsletterName, newsletterEmail, profession });
+      }
+      newsletterSuccess = true;
+    }
+  } catch (err: any) {
+    errorMessage = err.message || 'Ein Fehler ist aufgetreten.';
+    newsletterError = err.message || 'Ein Fehler ist aufgetreten.';
+  }
+}
+
+const benefits = [
+  {
+    title: "Flexibel & selbstbestimmt",
+    icon: "⏰",
+    description: "Sie entscheiden, wann und wie oft Sie Beratung anbieten möchten. Es gibt keine Mindestarbeitszeit. Sie sind Ihr eigener Chef."
+  },
+  {
+    title: "Ehrenamtlicher Austausch",
+    icon: "☕",
+    description: "Der Fokus liegt auf dem Dialog. Als kleine Anerkennung für Ihre investierte Zeit vereinbaren Sie eine symbolische Aufwandsentschädigung (z.B. Einladung zum Kaffee) oder tauschen sich einfach unverbindlich aus."
+  },
+  {
+    title: "Geistig aktiv & sozial verbunden",
+    icon: "🧠",
+    description: "Bleiben Sie mit Ihrem Fachbereich in Kontakt, fordern Sie Ihren Verstand und schlagen Sie Brücken zur jüngeren Generation bei netten Gesprächen."
+  }
+];
+
+const faqs = [
+  {
+    question: "Muss ich mein Einkommen versteuern?",
+    answer: "Da diese Plattform ehrenamtlichen Charakter hat und kein Stundensatz erhoben wird, entstehen im Normalfall keine steuerpflichtigen Einnahmen. Sollte es zu kleinen Aufwandsentschädigungen kommen, klären Sie diese ggf. mit einem Steuerberater ab."
+  },
+  {
+    question: "Welche technischen Voraussetzungen brauche ich?",
+    answer: "Ein normales Smartphone oder ein Computer mit stabiler Internetverbindung und Kamera reicht völlig aus. Die Beratung kann über einen einfachen Klick auf einen Link im Browser stattfinden (Video) oder klassisch über das normale Telefon."
+  },
+  {
+    question: "Wie kommen Kunden auf mich zu?",
+    answer: "Interessenten suchen im Verzeichnis nach Ihrem Fachbereich. Sie erhalten bei jeder Anfrage eine E-Mail und können diese annehmen oder ablehnen, wenn es zeitlich gerade nicht passt."
+  }
+];
+---
+
+<Layout 
+  title="Ask-A-Rentner | Wissen weitergeben & aktiv bleiben" 
+  description="Teilen Sie Ihr berufliches Wissen im Ruhestand. Flexible Zeiten, bereichernder Austausch und wertvoller Generationen-Dialog."
+>
+  <!-- Hero Header -->
+  <section class="bg-gradient-to-b from-primary to-primary-light text-white py-16 sm:py-20 border-b-4 border-accent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-white text-4xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-tight">
+        Wissen teilen, Gemeinschaft stärken. <br class="hidden sm:inline" />
+        <span class="text-accent-light">Auf Ihre Art.</span>
+      </h1>
+      <p class="text-lg sm:text-xl text-gray-200 max-w-3xl mx-auto leading-relaxed">
+        Ihre jahrzehntelange Erfahrung im Beruf ist wertvoll. Jüngere Generationen suchen genau Ihren Rat – bei Bauprojekten, Steuern oder handwerklichen Herausforderungen.
+      </p>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section class="py-16 bg-white" aria-labelledby="benefits-title">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 id="benefits-title" class="text-3xl font-bold text-primary">Ihre Vorteile bei Ask-A-Rentner</h2>
+        <p class="text-charcoal-light text-lg mt-2">Warum sich ein Einstieg bei uns für Sie lohnt.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {benefits.map(benefit => (
+          <div class="p-8 rounded-2xl border-2 border-border-subtle bg-warm-bg flex flex-col items-start shadow-sm">
+            <span class="text-4xl mb-4" aria-hidden="true">{benefit.icon}</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-primary mb-3">{benefit.title}</h3>
+            <p class="text-charcoal-light text-lg leading-relaxed">{benefit.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Form Section -->
+  <section class="py-16 bg-warm-bg border-y border-border-subtle" id="anmeldung" aria-labelledby="registration-title">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        
+        <!-- Explainer Text -->
+        <div class="lg:col-span-5">
+          <span class="text-accent font-bold text-lg uppercase tracking-wider block mb-2">Startet demnächst</span>
+          <h2 id="registration-title" class="text-3xl font-extrabold text-primary mb-4">
+            Teilnehmer der ersten Stunde werden
+          </h2>
+          <p class="text-charcoal-light text-lg leading-relaxed mb-6">
+            Wir starten unsere Vermittlungs-Plattform in Kürze. Melden Sie sich unverbindlich für unsere Experten-Warteliste an. Wir benachrichtigen Sie, sobald die offizielle Registrierung freigeschaltet wird.
+          </p>
+          
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">✔</span>
+              <div>
+                <h3 class="font-bold text-lg text-primary">Keine Verpflichtung</h3>
+                <p class="text-charcoal-light text-base">Der Eintrag in die Warteliste ist vollkommen kostenlos und unverbindlich.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">✔</span>
+              <div>
+                <h3 class="font-bold text-lg text-primary">Erste Reihe</h3>
+                <p class="text-charcoal-light text-base">Sie gehören zu den Ersten, die ihr Profil erstellen und Kontakte knüpfen können.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mailing List Card -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-accent/40 shadow-xl overflow-hidden">
+          
+          {/* RENDER MAILING LIST FORM IF showRegistrationForm IS FALSE */}
+          {!showRegistrationForm ? (
+            newsletterSuccess ? (
+              <!-- Success screen for newsletter -->
+              <div class="p-8 sm:p-12 text-center" role="alert">
+                <span class="text-6xl mb-6 block" aria-hidden="true">✉</span>
+                <h3 class="text-3xl font-extrabold text-primary mb-4">Erfolgreich eingetragen!</h3>
+                <p class="text-charcoal-light text-lg sm:text-xl mb-8 leading-relaxed">
+                  Vielen Dank, <strong>{newsletterName}</strong>! Wir haben Ihre E-Mail-Adresse <strong>{newsletterEmail}</strong> in unsere Warteliste aufgenommen.
+                </p>
+                <p class="text-base text-charcoal-light mb-8">
+                  Sobald die Plattform live geht und die Registrierung startet, erhalten Sie von uns eine Nachricht mit den nächsten Schritten.
+                </p>
+                <a 
+                  href="/experten" 
+                  class="inline-flex items-center justify-center px-8 py-4 rounded-xl text-lg font-bold text-white bg-primary hover:bg-primary-light transition-all shadow-md focus:outline-none"
+                >
+                  Zu den Experten
+                </a>
+              </div>
+            ) : (
+              <!-- Newsletter Form -->
+              <form method="POST" action="#anmeldung" class="p-8 sm:p-10">
+                <input type="hidden" name="form_type" value="newsletter" />
+                <h3 class="text-2xl font-bold text-primary mb-6">Für Experten-Warteliste eintragen</h3>
+                
+                {newsletterError && (
+                  <div class="bg-red-50 border-2 border-red-300 rounded-xl p-4 mb-6 flex gap-2 items-start text-red-800" role="alert">
+                    <span class="text-2xl" aria-hidden="true">⚠️</span>
+                    <div>
+                      <h4 class="font-bold text-base">Fehler bei der Anmeldung:</h4>
+                      <p class="text-sm font-medium">{newsletterError}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div class="space-y-5">
+                  <div>
+                    <label for="newsletter_name" class="block text-primary font-bold text-base mb-1">Voller Name *</label>
+                    <input 
+                      type="text" 
+                      id="newsletter_name"
+                      name="name"
+                      required
+                      placeholder="z.B. Hans-Dieter Schmidt" 
+                      class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="newsletter_email" class="block text-primary font-bold text-base mb-1">E-Mail-Adresse *</label>
+                    <input 
+                      type="email" 
+                      id="newsletter_email"
+                      name="email"
+                      required
+                      placeholder="z.B. hans-dieter@beispiel.de" 
+                      class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="newsletter_profession" class="block text-primary font-bold text-base mb-1">Ihr ehemaliger Beruf (optional)</label>
+                    <input 
+                      type="text" 
+                      id="newsletter_profession"
+                      name="profession"
+                      placeholder="z.B. Dipl.-Architekt, Kfz-Meister, Lehrer" 
+                      class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex justify-between items-center mt-8 pt-6 border-t border-border-subtle">
+                  <span class="text-sm text-charcoal-light font-medium">* Pflichtfelder</span>
+                  <button 
+                    type="submit" 
+                    class="px-8 py-4 bg-accent hover:bg-accent-light active:bg-accent-dark text-primary font-bold text-xl rounded-xl transition-all shadow-md active:translate-y-0.5 focus:outline-none cursor-pointer"
+                  >
+                    Unverbindlich eintragen
+                  </button>
+                </div>
+              </form>
+            )
+          ) : null}
+
+          {/* REGISTRATION FORM (HIDDEN BUT PRESERVED AS REQUESTED) */}
+          {showRegistrationForm && (
+            success ? (
+              <!-- Success Confirmation Screen -->
+              <div class="p-8 sm:p-12 text-center" role="alert">
+                <span class="text-6xl mb-6 block" aria-hidden="true">🎉</span>
+                <h3 class="text-3xl font-extrabold text-primary mb-4">Erfolgreich registriert!</h3>
+                <p class="text-charcoal-light text-lg sm:text-xl mb-8 leading-relaxed">
+                  Vielen Dank, Herr/Frau <strong>{submittedData.name}</strong>! Ihre Registrierungsdaten wurden erfolgreich verarbeitet und in der PocketBase-Datenbank gespeichert.
+                </p>
+                
+                <div class="bg-warm-bg border-2 border-border-subtle rounded-2xl p-6 text-left mb-8 max-w-lg mx-auto">
+                  <h4 class="font-bold text-primary mb-3 text-lg border-b border-border-subtle pb-2">Übermittelte Profildaten:</h4>
+                  <ul class="text-base text-charcoal-light space-y-2.5">
+                    <li><strong>Name:</strong> {submittedData.name} ({submittedData.age} Jahre)</li>
+                    <li><strong>E-Mail:</strong> {submittedData.email}</li>
+                    <li><strong>Ehemaliger Beruf:</strong> {submittedData.title}</li>
+                    <li><strong>Berufserfahrung:</strong> {submittedData.experienceYears} Jahre</li>
+                    <li><strong>Fachbereich:</strong> {submittedData.industry}</li>
+                    <li><strong>Spezialgebiet:</strong> {submittedData.focusArea}</li>
+                    <li class="line-clamp-2"><strong>Über mich:</strong> {submittedData.description}</li>
+                  </ul>
+                </div>
+                
+                <p class="text-base text-charcoal-light mb-8">
+                  Unser Team überprüft Ihr Profil und meldet sich innerhalb von 24 Stunden per E-Mail bei Ihnen.
+                </p>
+                
+                <a 
+                  href="/experten" 
+                  class="inline-flex items-center justify-center px-8 py-4 rounded-xl text-lg font-bold text-white bg-primary hover:bg-primary-light transition-all shadow-md focus:outline-none"
+                >
+                  Zum Expertenverzeichnis &rarr;
+                </a>
+              </div>
+            ) : (
+              <!-- The Form -->
+              <form method="POST" action="#anmeldung" class="p-8 sm:p-10">
+                <input type="hidden" name="form_type" value="registration" />
+                <h3 class="text-2xl font-bold text-primary mb-6">Bewerbungs-Formular für Senioren</h3>
+                
+                {errorMessage && (
+                  <div class="bg-red-50 border-2 border-red-300 rounded-xl p-4 mb-6 flex gap-2 items-start text-red-800" role="alert">
+                    <span class="text-2xl" aria-hidden="true">⚠️</span>
+                    <div>
+                      <h4 class="font-bold text-base">Registrierung fehlgeschlagen:</h4>
+                      <p class="text-sm font-medium">{errorMessage}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div class="space-y-6">
+                  <!-- Section 1: Personal info -->
+                  <fieldset class="space-y-4">
+                    <legend class="text-lg font-bold text-primary border-b border-border-subtle pb-1 w-full mb-3">1. Zur Person</legend>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label for="name" class="block text-primary font-bold text-base mb-1">Voller Name *</label>
+                        <input 
+                          type="text" 
+                          id="name"
+                          name="name"
+                          required
+                          placeholder="z.B. Hans-Dieter Schmidt" 
+                          class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                        />
+                      </div>
+                      <div>
+                        <label for="age" class="block text-primary font-bold text-base mb-1">Alter *</label>
+                        <input 
+                          type="number" 
+                          id="age"
+                          name="age"
+                          required
+                          min="50"
+                          max="110"
+                          placeholder="z.B. 67" 
+                          class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="email" class="block text-primary font-bold text-base mb-1">E-Mail-Adresse *</label>
+                      <input 
+                        type="email" 
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="z.B. hans-dieter@beispiel.de" 
+                        class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                      />
+                    </div>
+                  </fieldset>
+
+                  <!-- Section 2: Profession -->
+                  <fieldset class="space-y-4">
+                    <legend class="text-lg font-bold text-primary border-b border-border-subtle pb-1 w-full mb-3">2. Berufliche Erfahrung</legend>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div class="sm:col-span-2">
+                        <label for="title" class="block text-primary font-bold text-base mb-1">Ehemalige Berufsbezeichnung / Titel *</label>
+                        <input 
+                          type="text" 
+                          id="title"
+                          name="title"
+                          required
+                          placeholder="z.B. Diplom-Architekt, Kfz-Meister" 
+                          class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                        />
+                      </div>
+                      <div>
+                        <label for="experienceYears" class="block text-primary font-bold text-base mb-1">Berufsjahre *</label>
+                        <input 
+                          type="number" 
+                          id="experienceYears"
+                          name="experienceYears"
+                          required
+                          min="1"
+                          max="70"
+                          placeholder="z.B. 40" 
+                          class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="industry" class="block text-primary font-bold text-base mb-1">Haupt-Fachbereich *</label>
+                      <select 
+                        id="industry"
+                        name="industry"
+                        required
+                        class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                      >
+                        <option value="">-- Fachbereich wählen --</option>
+                        <option value="architecture">Architektur & Bauwesen</option>
+                        <option value="automotive">Auto & Oldtimer</option>
+                        <option value="finance">Steuern & Finanzen</option>
+                        <option value="gardening">Garten & Landschaft</option>
+                        <option value="other">Sonstiges</option>
+                      </select>
+                    </div>
+                  </fieldset>
+
+                  <!-- Section 3: Details -->
+                  <fieldset class="space-y-4">
+                    <legend class="text-lg font-bold text-primary border-b border-border-subtle pb-1 w-full mb-3">3. Spezialisierung & Profil</legend>
+                    
+                    <div>
+                      <label for="focusArea" class="block text-primary font-bold text-base mb-1">Ihr Spezialgebiet / Fokus *</label>
+                      <input 
+                        type="text" 
+                        id="focusArea"
+                        name="focusArea"
+                        required
+                        placeholder="z.B. Bauschäden begutachten, Mercedes-Motoren restaurieren" 
+                        class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all"
+                      />
+                    </div>
+
+                    <div>
+                      <label for="description" class="block text-primary font-bold text-base mb-1">Über mich (Kurze Beschreibung für Profil) *</label>
+                      <textarea 
+                        id="description"
+                        name="description"
+                        required
+                        rows="4" 
+                        placeholder="Erzählen Sie etwas über sich, Ihren Werdegang und warum Sie Ihr Wissen gerne ehrenamtlich mit Ratsuchenden teilen möchten."
+                        class="w-full p-3.5 bg-gray-50 border-2 border-border-subtle focus:border-accent focus:bg-white rounded-xl text-charcoal font-medium focus:outline-none transition-all resize-none"
+                      ></textarea>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex justify-between items-center mt-8 pt-6 border-t border-border-subtle">
+                  <span class="text-sm text-charcoal-light font-medium">* Pflichtfelder</span>
+                  <button 
+                    type="submit" 
+                    class="px-8 py-4 bg-accent hover:bg-accent-light active:bg-accent-dark text-primary font-bold text-xl rounded-xl transition-all shadow-md active:translate-y-0.5 focus:outline-none"
+                  >
+                    Registrieren & Freischalten
+                  </button>
+                </div>
+              </form>
+            )
+          )}
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="py-16 bg-white" aria-labelledby="faq-title">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 id="faq-title" class="text-3xl font-bold text-primary">Häufige Fragen von Senioren</h2>
+        <p class="text-charcoal-light text-lg mt-2">Antworten auf Ihre Bedenken.</p>
+      </div>
+
+      <div class="space-y-6">
+        {faqs.map(faq => (
+          <div class="bg-warm-bg rounded-2xl border-2 border-border-subtle p-6 sm:p-8">
+            <h3 class="font-bold text-lg sm:text-xl text-primary mb-3 flex items-start gap-2">
+              <span class="text-accent" aria-hidden="true">?</span>
+              {faq.question}
+            </h3>
+            <p class="text-charcoal-light text-lg leading-relaxed pl-4 border-l-2 border-accent/40">
+              {faq.answer}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

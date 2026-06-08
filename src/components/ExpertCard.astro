@@ -1,0 +1,137 @@
+---
+import type { Expert } from '../lib/pocketbase';
+
+interface Props {
+  expert: Expert;
+}
+
+const { expert } = Astro.props;
+
+// Helper to render stars based on rating
+const stars = Array.from({ length: 5 }, (_, i) => {
+  const ratingValue = i + 1;
+  if (ratingValue <= Math.floor(expert.rating)) return '★';
+  if (ratingValue - 0.5 <= expert.rating) return '½';
+  return '☆';
+});
+---
+
+<article class="bg-white rounded-xl border-2 border-border-subtle shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between focus-within:ring-2 focus-within:ring-accent" id={`expert-${expert.id}`}>
+  <div class="p-6 md:p-8">
+    <!-- Header with Photo & Basic Info -->
+    <div class="flex items-start gap-4">
+      <img 
+        src={expert.avatarUrl} 
+        alt={`Porträt von ${expert.name}`} 
+        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-4 border-primary/10 flex-shrink-0 shadow-sm"
+        loading="lazy"
+      />
+      <div>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 class="text-xl sm:text-2xl font-bold text-primary flex items-center gap-1.5">
+            {expert.name} <span class="text-charcoal-light font-normal text-lg sm:text-xl">({expert.age})</span>
+          </h3>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5 animate-pulse" aria-hidden="true"></span>
+            Demnächst dabei
+          </span>
+        </div>
+        <p class="text-accent font-semibold text-lg mt-0.5">{expert.title}</p>
+        
+        <!-- Experience & Badge -->
+        <p class="text-charcoal-light text-base mt-1 flex items-center gap-1">
+          <span class="font-bold text-primary">{expert.experienceYears} Jahre</span> Erfahrung &bull; <span class="text-emerald-700 font-semibold">Teilt Wissen ehrenamtlich</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Rating -->
+    <div class="flex items-center gap-2 mt-4" aria-label={`Bewertung: ${expert.rating} von 5 Sternen aus ${expert.reviewCount} Bewertungen`}>
+      <span class="text-amber-500 text-2xl font-bold flex leading-none" aria-hidden="true">
+        {stars.map(star => <span class="mr-0.5">{star}</span>)}
+      </span>
+      <span class="text-charcoal font-bold text-lg leading-none">{expert.rating.toFixed(1)}</span>
+      <span class="text-charcoal-light text-base leading-none">({expert.reviewCount} geplante Gespräche)</span>
+    </div>
+
+    <hr class="border-border-subtle my-5" />
+
+    <!-- Focus Areas -->
+    <div class="mb-5">
+      <h4 class="text-base font-bold text-primary uppercase tracking-wide mb-1.5">Spezialgebiet:</h4>
+      <p class="text-charcoal font-semibold text-lg leading-relaxed">{expert.focusArea}</p>
+    </div>
+
+    <!-- Biography / Description -->
+    <div>
+      <h4 class="text-base font-bold text-primary uppercase tracking-wide mb-1.5">Über mich:</h4>
+      <p class="text-charcoal-light text-lg line-clamp-3 leading-relaxed">{expert.description}</p>
+    </div>
+  </div>
+
+  <!-- Footer Area: Not Yet Live & Mailing List Signup -->
+  <div class="bg-warm-bg border-t border-border-subtle p-6 md:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+    <div class="max-w-md">
+      <span class="text-charcoal-light text-sm block font-medium">Motivation</span>
+      <span class="text-lg font-bold text-primary block leading-snug">Erfahrung teilen & Kontakte pflegen</span>
+      <span class="text-xs text-emerald-800 font-semibold block mt-0.5">Ehrenamtlicher Generationen-Austausch</span>
+      <p class="text-charcoal-light text-sm mt-3 leading-relaxed">
+        <strong>Status:</strong> Wir starten in Kürze. Tragen Sie Ihre E-Mail ein, um informiert zu werden, sobald die Plattform live geht und Experten erreichbar sind.
+      </p>
+    </div>
+
+    <!-- Stacked newsletter signup form to prevent overflow -->
+    <div class="w-full sm:max-w-xs">
+      <form 
+        class="flex flex-col gap-2 w-full expert-newsletter-form" 
+        data-expert-name={expert.name}
+        data-expert-id={expert.id}
+      >
+        <input 
+          type="email" 
+          required 
+          placeholder="Ihre E-Mail-Adresse"
+          class="w-full p-3 text-base border-2 border-border-subtle rounded-xl bg-white text-charcoal focus:outline-none focus:border-accent"
+          aria-label="E-Mail-Adresse zur Benachrichtigung"
+        />
+        <button 
+          type="submit"
+          class="w-full px-5 py-3 bg-accent hover:bg-accent-light active:bg-accent-dark text-primary font-bold text-base rounded-xl shadow-md transition-all focus:outline-none cursor-pointer text-center"
+        >
+          Benachrichtigen
+        </button>
+      </form>
+      <!-- Success Message (hidden by default) -->
+      <div class="hidden expert-newsletter-success text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-center text-base font-semibold flex items-center justify-center gap-1.5">
+        <span>✔</span>
+        <span>Erfolgreich eingetragen!</span>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+  // Simple client-side submit handler for the expert mailing list form
+  document.querySelectorAll('.expert-newsletter-form').forEach(form => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const target = e.target as HTMLFormElement;
+      const expertId = target.getAttribute('data-expert-id') || '';
+      const expertName = target.getAttribute('data-expert-name') || '';
+      const emailInput = target.querySelector('input[type="email"]') as HTMLInputElement;
+      const email = emailInput?.value || '';
+
+      if (!email) return;
+
+      console.log(`Mailing list subscription for platform launch from expert card: ${email}`);
+      
+      // Simulate successful submission by toggling UI
+      target.classList.add('hidden');
+      
+      const successEl = target.parentElement?.querySelector('.expert-newsletter-success');
+      if (successEl) {
+        successEl.classList.remove('hidden');
+      }
+    });
+  });
+</script>
