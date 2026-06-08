@@ -102,8 +102,11 @@ export const MOCK_EXPERTS: Expert[] = [
 ];
 
 // Read connection URL from environment variables, fallback to default local instance
-const pbUrl = import.meta.env.POCKETBASE_URL || 'http://127.0.0.1:8090';
+const pbUrl = import.meta.env.POCKETBASE_URL || (typeof process !== 'undefined' ? process.env.POCKETBASE_URL : undefined) || 'http://127.0.0.1:8090';
 export const pb = new PocketBase(pbUrl);
+
+// Flag to determine if a database URL has been explicitly configured
+const hasPbUrl = !!(import.meta.env.POCKETBASE_URL || (typeof process !== 'undefined' && process.env.POCKETBASE_URL));
 
 // Disable client-side auto-cancellation to avoid aborted requests on server
 pb.autoCancellation(false);
@@ -115,7 +118,7 @@ pb.autoCancellation(false);
 export async function getExperts(industryFilter?: string, searchQuery?: string): Promise<Expert[]> {
   try {
     // Only attempt database call if the backend environment variable is explicitly set
-    if (import.meta.env.POCKETBASE_URL) {
+    if (hasPbUrl) {
       const filters: string[] = [];
       
       if (industryFilter && industryFilter !== 'all') {
@@ -183,7 +186,7 @@ export async function getExperts(industryFilter?: string, searchQuery?: string):
  */
 export async function getExpertById(id: string): Promise<Expert | undefined> {
   try {
-    if (import.meta.env.POCKETBASE_URL) {
+    if (hasPbUrl) {
       const record = await pb.collection('experts').getOne<any>(id);
       if (record) {
         return {

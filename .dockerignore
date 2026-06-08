@@ -1,0 +1,12 @@
+# Dockerignore files to speed up builder contexts
+node_modules
+dist
+.git
+.github
+.astro
+.vscode
+.gemini
+npm-debug.log
+Dockerfile
+.dockerignore
+README.md

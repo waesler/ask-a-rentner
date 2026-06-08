@@ -43,7 +43,9 @@ if (Astro.request.method === 'POST') {
 
       submittedData = { name, age, title, industry, experienceYears, focusArea, description, email };
 
-      if (import.meta.env.POCKETBASE_URL) {
+      const isPocketBaseActive = !!(import.meta.env.POCKETBASE_URL || (typeof process !== 'undefined' && process.env.POCKETBASE_URL));
+
+      if (isPocketBaseActive) {
         await pb.collection('experts').create({
           name,
           age,
@@ -70,8 +72,10 @@ if (Astro.request.method === 'POST') {
         throw new Error('Bitte füllen Sie alle Pflichtfelder (*) aus.');
       }
 
+      const isPocketBaseActive = !!(import.meta.env.POCKETBASE_URL || (typeof process !== 'undefined' && process.env.POCKETBASE_URL));
+
       // Save to PocketBase if active
-      if (import.meta.env.POCKETBASE_URL) {
+      if (isPocketBaseActive) {
         await pb.collection('newsletter').create({
           name: newsletterName,
           email: newsletterEmail,
